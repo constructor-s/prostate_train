@@ -1,0 +1,224 @@
+{
+  "testing": [
+    {
+      "id": "picai_10069_1000069",
+      "image": "zenodo/picai/record-6624726/images_nii/10069/10069_1000069_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10113_1000113",
+      "image": "zenodo/picai/record-6624726/images_nii/10113/10113_1000113_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10129_1000130",
+      "image": "zenodo/picai/record-6624726/images_nii/10129/10129_1000130_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10148_1000150",
+      "image": "zenodo/picai/record-6624726/images_nii/10148/10148_1000150_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10157_1000160",
+      "image": "zenodo/picai/record-6624726/images_nii/10157/10157_1000160_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10165_1000168",
+      "image": "zenodo/picai/record-6624726/images_nii/10165/10165_1000168_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10183_1000186",
+      "image": "zenodo/picai/record-6624726/images_nii/10183/10183_1000186_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10218_1000222",
+      "image": "zenodo/picai/record-6624726/images_nii/10218/10218_1000222_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10228_1000232",
+      "image": "zenodo/picai/record-6624726/images_nii/10228/10228_1000232_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10241_1000245",
+      "image": "zenodo/picai/record-6624726/images_nii/10241/10241_1000245_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10258_1000262",
+      "image": "zenodo/picai/record-6624726/images_nii/10258/10258_1000262_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10306_1000312",
+      "image": "zenodo/picai/record-6624726/images_nii/10306/10306_1000312_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10309_1000315",
+      "image": "zenodo/picai/record-6624726/images_nii/10309/10309_1000315_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10339_1000345",
+      "image": "zenodo/picai/record-6624726/images_nii/10339/10339_1000345_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10360_1000366",
+      "image": "zenodo/picai/record-6624726/images_nii/10360/10360_1000366_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10368_1000374",
+      "image": "zenodo/picai/record-6624726/images_nii/10368/10368_1000374_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10369_1000375",
+      "image": "zenodo/picai/record-6624726/images_nii/10369/10369_1000375_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10380_1000386",
+      "image": "zenodo/picai/record-6624726/images_nii/10380/10380_1000386_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10460_1000468",
+      "image": "zenodo/picai/record-6624726/images_nii/10460/10460_1000468_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10495_1000504",
+      "image": "zenodo/picai/record-6624726/images_nii/10495/10495_1000504_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10510_1000519",
+      "image": "zenodo/picai/record-6624726/images_nii/10510/10510_1000519_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10520_1000530",
+      "image": "zenodo/picai/record-6624726/images_nii/10520/10520_1000530_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10536_1000546",
+      "image": "zenodo/picai/record-6624726/images_nii/10536/10536_1000546_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10595_1000609",
+      "image": "zenodo/picai/record-6624726/images_nii/10595/10595_1000609_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10625_1000639",
+      "image": "zenodo/picai/record-6624726/images_nii/10625/10625_1000639_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10648_1000664",
+      "image": "zenodo/picai/record-6624726/images_nii/10648/10648_1000664_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10669_1000685",
+      "image": "zenodo/picai/record-6624726/images_nii/10669/10669_1000685_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10699_1000715",
+      "image": "zenodo/picai/record-6624726/images_nii/10699/10699_1000715_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10733_1000749",
+      "image": "zenodo/picai/record-6624726/images_nii/10733/10733_1000749_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10743_1000759",
+      "image": "zenodo/picai/record-6624726/images_nii/10743/10743_1000759_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10763_1000779",
+      "image": "zenodo/picai/record-6624726/images_nii/10763/10763_1000779_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10836_1000852",
+      "image": "zenodo/picai/record-6624726/images_nii/10836/10836_1000852_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10851_1000867",
+      "image": "zenodo/picai/record-6624726/images_nii/10851/10851_1000867_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10887_1000903",
+      "image": "zenodo/picai/record-6624726/images_nii/10887/10887_1000903_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10890_1000906",
+      "image": "zenodo/picai/record-6624726/images_nii/10890/10890_1000906_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10906_1000923",
+      "image": "zenodo/picai/record-6624726/images_nii/10906/10906_1000923_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10957_1000976",
+      "image": "zenodo/picai/record-6624726/images_nii/10957/10957_1000976_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10964_1000983",
+      "image": "zenodo/picai/record-6624726/images_nii/10964/10964_1000983_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10975_1000994",
+      "image": "zenodo/picai/record-6624726/images_nii/10975/10975_1000994_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10977_1000996",
+      "image": "zenodo/picai/record-6624726/images_nii/10977/10977_1000996_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10985_1001004",
+      "image": "zenodo/picai/record-6624726/images_nii/10985/10985_1001004_t2w.nii.gz"
+    },
+    {
+      "id": "picai_10986_1001005",
+      "image": "zenodo/picai/record-6624726/images_nii/10986/10986_1001005_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11016_1001036",
+      "image": "zenodo/picai/record-6624726/images_nii/11016/11016_1001036_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11086_1001108",
+      "image": "zenodo/picai/record-6624726/images_nii/11086/11086_1001108_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11122_1001145",
+      "image": "zenodo/picai/record-6624726/images_nii/11122/11122_1001145_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11139_1001162",
+      "image": "zenodo/picai/record-6624726/images_nii/11139/11139_1001162_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11155_1001178",
+      "image": "zenodo/picai/record-6624726/images_nii/11155/11155_1001178_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11206_1001229",
+      "image": "zenodo/picai/record-6624726/images_nii/11206/11206_1001229_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11219_1001242",
+      "image": "zenodo/picai/record-6624726/images_nii/11219/11219_1001242_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11225_1001248",
+      "image": "zenodo/picai/record-6624726/images_nii/11225/11225_1001248_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11253_1001276",
+      "image": "zenodo/picai/record-6624726/images_nii/11253/11253_1001276_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11287_1001310",
+      "image": "zenodo/picai/record-6624726/images_nii/11287/11287_1001310_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11318_1001341",
+      "image": "zenodo/picai/record-6624726/images_nii/11318/11318_1001341_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11462_1001486",
+      "image": "zenodo/picai/record-6624726/images_nii/11462/11462_1001486_t2w.nii.gz"
+    },
+    {
+      "id": "picai_11464_1001488",
+      "image": "zenodo/picai/record-6624726/images_nii/11464/11464_1001488_t2w.nii.gz"
+    }
+  ]
+}

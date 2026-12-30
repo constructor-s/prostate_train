@@ -18,6 +18,13 @@ This repository supports prostate imaging dataset downloading and management, mo
 | `results/` | Generated predictions, tables, figures, and analysis outputs |
 | `tests/` | Automated checks |
 
+## Scientific Manuscripts
+
+- Use concise, impersonal clinical prose throughout the abstract, main text, tables, figure captions and appendices. Reserve first person for cases where identifying the authors clarifies responsibility or interpretation.
+- Prefer concrete subjects and direct verbs. For example, “The screen flagged 307 examinations” and “Automated volume was closer to manual planimetry in 34 of 37 cases.”
+- In Methods, use the passive voice when the procedure matters more than the actor. For example, “Relative disagreement was calculated as a percentage of the mean volume.” Identify readers or reviewers explicitly when their roles affect interpretation.
+- During revision, check for repeated “we,” “our” and “us,” especially at sentence openings. Remove unnecessary author references and avoid replacing them mechanically with “the authors” or awkward passive constructions.
+
 ## Scientific Notebooks
 
 - Create new analyses in `notebooks/` as `.py` files with `# %%` code cells and `# %% [markdown]` explanatory cells. Use descriptive `snake_case` filenames; add numeric prefixes only when there is an intended workflow order.

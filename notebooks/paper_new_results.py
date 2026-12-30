@@ -1,6 +1,11 @@
 # %% [markdown]
 # # Results for the revised volumetry manuscript
 #
+# For paper_new2.md run python notebooks/paper_new_results.py --paper-new2,
+# then run paper_new2_overlap_flow.py. The first step exports Toronto volumes
+# using Dataset274 only. The second links the verified workbook audit.
+#
+# Original paper_new.md workflow (without --paper-new2):
 # Assemble eight testing cohorts and ask whether the multicenter model is closer to the
 # reference when it disagrees with clinical ellipsoid volumetry. All inputs are
 # source clinical data, reviewed manifests, and saved masks. No older analysis
@@ -14,6 +19,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import nibabel as nib
@@ -28,7 +34,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1] if '__file__' in globals() else 
 if REPO_ROOT.name == 'notebooks':
     REPO_ROOT = REPO_ROOT.parent
 assert (REPO_ROOT / 'pyproject.toml').is_file(), 'Establish REPO_ROOT first'
-OUTPUT_DIR = REPO_ROOT / 'results/paper_new_results'
+CURRENT_PAPER = '--paper-new2' in sys.argv
+OUTPUT_DIR = REPO_ROOT / ('results/paper_new2' if CURRENT_PAPER else 'results/paper_new_results')
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 UPDATE_MANUSCRIPT = globals().get('UPDATE_MANUSCRIPT', True)
 # Set tuples such as (10, 300) / (-60, 60) to crop all panels consistently.
@@ -58,6 +65,10 @@ def read_input(relative, kind='csv'):
         path = REPO_ROOT / path
     with path.open('rb') as stream:
         input_sha256[str(path.relative_to(REPO_ROOT))] = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if kind == 'exclusions':
+        # Only the local exclusion list permits whole-line comments.
+        return json.loads('\n'.join(line for line in path.read_text().splitlines()
+                                    if not line.lstrip().startswith('//')))
     if kind == 'json':
         return json.loads(path.read_text())
     return pd.read_csv(path, low_memory=False, float_precision='round_trip')
@@ -88,8 +99,8 @@ def fmt_p(value):
 # %% [markdown]
 # ## Source cohorts and exclusion audit
 #
-# These cells read original clinical files and reviewed manifests, never another
-# notebook's tables. Toronto accession exclusions apply to every endpoint. A
+# A missing action excludes the accession. ignore_psa affects only PSA-derived
+# endpoints, even if both report and fallback values are available. A
 # positive finite manual volume defines the manual cohort; the remaining eligible
 # patients form Additional. Missing PSA or outcomes affect secondary endpoints only.
 
@@ -112,17 +123,23 @@ parts = listing.ID.astype('string').str.extract(r'^AIPR_([^_/\\]+)_(\d{8})_([^_/
 listing[['amrn', 'exam_date', 'aano']] = parts
 assert parts.notna().all().all(), 'Invalid Toronto ID'
 assert listing.ID.is_unique and listing.amrn.is_unique, 'Repeated Toronto scan/patient'
-exclusions = read_input(TORONTO_ROOT / 'exclude.json', 'json')
+exclusions = read_input(TORONTO_ROOT / 'exclude.json', 'exclusions')
 assert isinstance(exclusions, list) and all(isinstance(e, dict) and isinstance(e.get('aano'), str)
     and e['aano'].strip() for e in exclusions), 'Exclusions require nonempty accession strings'
 exclusion_audit = pd.DataFrame(exclusions) if exclusions else pd.DataFrame(columns=['aano'])
 exclusion_audit['aano'] = exclusion_audit.aano.str.strip()
+exclusion_audit['action'] = [e.get('action', 'exclude') for e in exclusions]
+if not exclusion_audit.action.isin(['exclude', 'ignore_psa']).all():
+    raise ValueError('Unknown Toronto exclusion action')
+if exclusion_audit.groupby('aano').action.nunique().gt(1).any():
+    raise ValueError('Conflicting Toronto exclusion actions')
 exclusion_audit['duplicate_accession'] = exclusion_audit.aano.duplicated(keep=False)
 exclusion_audit['matched_source'] = exclusion_audit.aano.isin(listing.aano)
 exclusion_audit['exclusion_reason'] = ['; '.join(str(e[k]) for k in ('reason', 'description') if e.get(k))
                                         or 'Listed in exclude.json' for e in exclusions]
 exclusion_audit.to_csv(OUTPUT_DIR / 'toronto_exclusion_audit.csv', index=False)
-reasons = exclusion_audit.groupby('aano', sort=False).exclusion_reason.agg('; '.join)
+listing['ignore_psa'] = listing.aano.isin(exclusion_audit.loc[exclusion_audit.action.eq('ignore_psa'), 'aano'])
+reasons = exclusion_audit[exclusion_audit.action.eq('exclude')].groupby('aano', sort=False).exclusion_reason.agg('; '.join)
 listing['aano_excluded'] = listing.aano.isin(reasons.index)
 listing['exclusion_reason'] = listing.aano.map(reasons).fillna('')
 listing['manual_reference_ml'] = pd.to_numeric(listing.ground_truth_volume_ml, errors='coerce')
@@ -135,8 +152,9 @@ flow = pd.DataFrame([
     dict(stage='Source clinical listing', n=len(listing)),
     dict(stage='Accession exclusions', n=int(listing.aano_excluded.sum())),
     dict(stage='Eligible', n=int(listing.included.sum())),
+    dict(stage='Eligible with PSA suppressed', n=int((listing.included & listing.ignore_psa).sum())),
     dict(stage='Manual reference', n=int((listing.included & listing.has_manual_reference).sum())),
-    dict(stage='Additional surrogate reference', n=int((listing.included & ~listing.has_manual_reference).sum())),
+    dict(stage='Additional without manual reference', n=int((listing.included & ~listing.has_manual_reference).sum())),
 ])
 flow.to_csv(OUTPUT_DIR / 'toronto_cohort_flow.csv', index=False)
 print(flow.to_string(index=False), flush=True)
@@ -144,6 +162,50 @@ print('Unmatched exclusion entries:', int((~exclusion_audit.matched_source).sum(
 toronto_cases = listing.loc[listing.included].copy()
 toronto_cases['clinical_volume_ml'] = pd.to_numeric(toronto_cases.vol_report_ref, errors='coerce')
 toronto_cases['image_path'] = toronto_cases.t2.map(lambda p: str(TORONTO_ROOT / p))
+
+def grid_displacement(first, second):
+    assert first.shape == second.shape, 'Grid shapes differ'
+    corners = np.array(list(product(*[(0, n-1) for n in first.shape])))
+    return float(np.linalg.norm(nib.affines.apply_affine(first.affine, corners)
+                               - nib.affines.apply_affine(second.affine, corners), axis=1).max())
+
+
+# %% [markdown]
+# ## Current paper only
+# Recalculate whole-gland volumes on the native grid.
+# The extended cohort has no reference volume. Neither selection nor PSAD
+# depends on a surrogate mask. Keep the cohort key for downstream compatibility.
+
+# %%
+def export_toronto_volumes():
+    prediction_dir = TORONTO_ROOT / ('seg_out_' + MODEL_NAMES['nnunet274'])
+    assert read_input(prediction_dir / 'dataset.json', 'json')['labels'] == {'background': 0, 'class1': 1}
+
+    def whole_gland_ml(case):
+        image = nib.load(case.image_path)
+        mask = nib.load(prediction_dir / f'{case.ID}.nii.gz')
+        displacement = grid_displacement(image, mask)
+        assert displacement <= GEOMETRY_TOLERANCE_MM
+        assert mask.header.get_xyzt_units()[0] == 'mm'
+        units = image.header.get_xyzt_units()[0]
+        assert units == 'mm' or (units == 'unknown' and displacement <= UNIT_ANCHOR_TOLERANCE_MM)
+        data = np.asarray(mask.dataobj)
+        assert np.array_equal(data, data == 1)
+        return np.count_nonzero(data) * abs(np.linalg.det(mask.affine[:3, :3])) / 1000
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        toronto_cases['nnunet274_volume_ml'] = list(pool.map(whole_gland_ml, toronto_cases.itertuples(index=False)))
+    toronto_cases.to_csv(OUTPUT_DIR / 'toronto_volumes.csv', index=False)
+    (OUTPUT_DIR / 'toronto_inputs.json').write_text(json.dumps(input_sha256, indent=2))
+
+
+if globals().get('CURRENT_PAPER', False):
+    export_toronto_volumes()
+    sys.exit(0)
+
+# %% [markdown]
+# ## Original manuscript with surrogate references
+# %%
 toronto_cases['reference_path'] = toronto_cases.ID.map(
     lambda case_id: str(TORONTO_ROOT / 'PROSATEPSAD' / case_id / 'wp-pz-tz_axt2_nnunet-702.nii.gz'))
 
@@ -282,13 +344,6 @@ def validate_model(root, method, historical=False):
     if method == 'rumcnotprostatexnoclinical236':
         assert 'manual_postprocessing' in metadata, f'Missing Dataset236 postprocessing record: {root}'
     model_metadata[key] = metadata
-
-
-def grid_displacement(first, second):
-    assert first.shape == second.shape, 'Grid shapes differ'
-    corners = np.array(list(product(*[(0, n-1) for n in first.shape])))
-    return float(np.linalg.norm(nib.affines.apply_affine(first.affine, corners)
-                               - nib.affines.apply_affine(second.affine, corners), axis=1).max())
 
 
 def measure_source(case, group, prediction_roots, scalar_reference=False):
@@ -443,11 +498,14 @@ for field in ['psa_report_ref', 'psa', 'reportmaxpirads_ref', *READER_FIELDS]:
     raw = clinical[field].astype('string')
     clinical[f'{field}_censored'] = raw.str.contains('>', regex=False, na=False)
     clinical[f'{field}_numeric'] = pd.to_numeric(raw.str.replace(',', '.', regex=False).str.replace('>', '', regex=False), errors='coerce').astype(float)
-clinical['psa_correction_applied'] = clinical.aano.eq('333abfe652a8889')
+# Earlier exports without an action column have no PSA overrides.
+if 'ignore_psa' not in clinical:
+    clinical['ignore_psa'] = False
+clinical['psa_correction_applied'] = clinical.aano.eq('333abfe652a8889') & ~clinical.ignore_psa
 alternative = clinical.psa_numeric.mask(clinical.psa_correction_applied, 28.9)
 reported = clinical.psa_report_ref_numeric
-valid_report = np.isfinite(reported) & reported.gt(0)
-valid_alternative = np.isfinite(alternative) & alternative.gt(0)
+valid_report = ~clinical.ignore_psa & np.isfinite(reported) & reported.gt(0)
+valid_alternative = ~clinical.ignore_psa & np.isfinite(alternative) & alternative.gt(0)
 clinical['psa_ng_ml'] = reported.where(valid_report, alternative.where(valid_alternative))
 clinical['psa_source'] = np.select([valid_report, valid_alternative], ['psa_report_ref', 'psa'], default='unavailable')
 clinical['psa_selected_censored'] = np.where(valid_report, clinical.psa_report_ref_censored,
